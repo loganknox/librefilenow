@@ -1,4 +1,17 @@
 {
+  "web": {
+    "unavailable": "Esta acción no está disponible en el navegador.",
+    "invalid_request": "Solicitud del navegador no válida.",
+    "disconnected": "LibreGet no responde. Comprueba que el contenedor esté en ejecución.",
+    "invalid_path": "Comprueba el nombre y el formato del archivo. Solo puedes acceder a la carpeta de descargas y a los archivos importados.",
+    "file_too_large": "Para archivos de más de 256 MiB, usa la carpeta de descargas compartida.",
+    "name_taken": "Ese nombre ya está en uso.",
+    "import_file": "Desde el equipo",
+    "import_hint": "Elige archivos de la carpeta de descargas compartida o importa hasta 256 MiB por archivo. Las copias importadas son temporales.",
+    "empty": "Sin coincidencias",
+    "up": "Subir un nivel",
+    "name": "Nombre de archivo"
+  },
   "error": {
     "cause": {
       "po_token_required": "YouTube pidió un token de origen antes de servir este vídeo.",

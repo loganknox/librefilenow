@@ -1,4 +1,17 @@
 {
+  "web": {
+    "unavailable": "浏览器中无法执行此操作。",
+    "invalid_request": "浏览器请求无效。",
+    "disconnected": "LibreGet 没有响应。请检查容器是否正在运行。",
+    "invalid_path": "请检查文件名和格式。只能访问下载文件夹和已导入的文件。",
+    "file_too_large": "超过 256 MiB 的文件请放入共享下载文件夹。",
+    "name_taken": "该名称已被使用。",
+    "import_file": "从计算机导入",
+    "import_hint": "从共享下载文件夹中选择文件，或导入每个不超过 256 MiB 的文件。导入的副本只会临时保留。",
+    "empty": "没有匹配项",
+    "up": "上一级",
+    "name": "文件名"
+  },
   "error": {
     "cause": {
       "po_token_required": "YouTube 在提供此视频前要求出示来源证明令牌（PO Token）。",

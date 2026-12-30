@@ -1,4 +1,17 @@
 {
+  "web": {
+    "unavailable": "Questa azione non è disponibile nel browser.",
+    "invalid_request": "Richiesta del browser non valida.",
+    "disconnected": "LibreGet non risponde. Verifica che il container sia in esecuzione.",
+    "invalid_path": "Controlla il nome e il formato del file. Sono disponibili solo la cartella dei download e i file importati.",
+    "file_too_large": "Per file oltre 256 MiB usa la cartella condivisa dei download.",
+    "name_taken": "Questo nome è già in uso.",
+    "import_file": "Dal computer",
+    "import_hint": "Scegli i file dalla cartella condivisa dei download o importa fino a 256 MiB per file. Le copie importate sono temporanee.",
+    "empty": "Nessun elemento corrispondente",
+    "up": "Cartella superiore",
+    "name": "Nome del file"
+  },
   "error": {
     "cause": {
       "po_token_required": "YouTube asked for a proof-of-origin token before serving this video.",

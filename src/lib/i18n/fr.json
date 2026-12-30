@@ -1,4 +1,17 @@
 {
+  "web": {
+    "unavailable": "Cette action est indisponible dans le navigateur.",
+    "invalid_request": "Requête du navigateur invalide.",
+    "disconnected": "LibreGet ne répond pas. Vérifiez que le conteneur fonctionne.",
+    "invalid_path": "Vérifiez le nom et le format du fichier. Seuls le dossier de téléchargement et les fichiers importés sont accessibles.",
+    "file_too_large": "Pour les fichiers de plus de 256 Mio, utilisez le dossier de téléchargement partagé.",
+    "name_taken": "Ce nom est déjà utilisé.",
+    "import_file": "Depuis l’ordinateur",
+    "import_hint": "Sélectionnez des fichiers dans le dossier de téléchargement partagé ou importez-les (256 Mio par fichier maximum). Les copies importées sont temporaires.",
+    "empty": "Aucun élément correspondant",
+    "up": "Dossier parent",
+    "name": "Nom du fichier"
+  },
   "error": {
     "cause": {
       "po_token_required": "YouTube asked for a proof-of-origin token before serving this video.",

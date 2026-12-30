@@ -1,4 +1,17 @@
 {
+  "web": {
+    "unavailable": "この操作はブラウザーでは利用できません。",
+    "invalid_request": "ブラウザーからのリクエストが無効です。",
+    "disconnected": "LibreGet が応答しません。コンテナが起動しているか確認してください。",
+    "invalid_path": "ファイル名と形式を確認してください。ダウンロードフォルダーとインポートしたファイルのみ利用できます。",
+    "file_too_large": "256 MiB を超えるファイルは共有ダウンロードフォルダーに置いてください。",
+    "name_taken": "その名前は既に使われています。",
+    "import_file": "パソコンから",
+    "import_hint": "共有ダウンロードフォルダーから選ぶか、1 ファイルあたり 256 MiB までインポートできます。インポートしたコピーは一時的に保存されます。",
+    "empty": "該当する項目がありません",
+    "up": "上の階層へ",
+    "name": "ファイル名"
+  },
   "error": {
     "cause": {
       "po_token_required": "YouTube asked for a proof-of-origin token before serving this video.",

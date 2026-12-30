@@ -1,0 +1,27 @@
+services:
+  librefilenow:
+    build: .
+    platform: linux/amd64
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:${LFN_PORT:-17680}:6080"
+    environment:
+      LFN_PORT: "${LFN_PORT:-17680}"
+    volumes:
+      - profile:/home/desktop
+      - ${LFN_DOWNLOADS:-downloads}:/home/desktop/Downloads
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=1g,mode=1777
+    shm_size: 512m
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+volumes:
+  profile:
+  downloads:

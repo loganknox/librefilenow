@@ -1,4 +1,17 @@
 {
+  "web": {
+    "unavailable": "Esta ação não está disponível no navegador.",
+    "invalid_request": "Solicitação inválida do navegador.",
+    "disconnected": "O LibreGet não responde. Verifique se o contêiner está em execução.",
+    "invalid_path": "Confira o nome e o formato do arquivo. Apenas a pasta de downloads e os arquivos importados estão disponíveis.",
+    "file_too_large": "Para arquivos com mais de 256 MiB, use a pasta compartilhada de downloads.",
+    "name_taken": "Esse nome já está em uso.",
+    "import_file": "Do computador",
+    "import_hint": "Escolha arquivos da pasta compartilhada de downloads ou importe até 256 MiB por arquivo. As cópias importadas são temporárias.",
+    "empty": "Nenhum item correspondente",
+    "up": "Subir um nível",
+    "name": "Nome do arquivo"
+  },
   "error": {
     "cause": {
       "po_token_required": "YouTube asked for a proof-of-origin token before serving this video.",

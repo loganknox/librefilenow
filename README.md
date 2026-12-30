@@ -31,7 +31,21 @@ It has 14 themes and 12 languages.
 
 <br>
 
-## Try the interface
+## Run locally with Docker
+
+On Linux x86-64 or Windows with Linux containers, run this from a checkout with Docker Compose v2.
+
+```sh
+docker compose up -d --build --wait
+```
+
+Open [LibreFileNow](http://127.0.0.1:17680/) in your browser. This runs the Svelte interface with the real download queue and a persistent profile. The first build compiles the Rust application and can take several minutes.
+
+By default Docker stores files in the `downloads` volume. See [Docker setup](docker/README.md) to use your own folder, change the port, or check which desktop features are available. Keep the service on this computer. It has no login or multi-user isolation.
+
+<br>
+
+## Try the interface with sample data
 
 This opens the whole interface in your browser with sample data. Nothing is downloaded. You need Node 22 and pnpm 10.
 

@@ -70,7 +70,6 @@
     page.url.pathname.startsWith("/settings"),
   );
 
-  let DebugPanel = $state<any>(null);
   let OnboardingWizard = $state<any>(null);
   let ChangelogDialog = $state<any>(null);
   let ConfirmCloseDialog = $state<any>(null);
@@ -145,12 +144,6 @@
       setTimeout(retry, 500);
     }
 
-    if (import.meta.env.DEV) {
-      import("$components/debug/DebugPanel.svelte").then((m) => {
-        DebugPanel = m.default;
-      });
-    }
-
     import("$components/onboarding/OnboardingWizard.svelte").then((m) => {
       OnboardingWizard = m.default;
     });
@@ -174,11 +167,13 @@
     });
 
     refreshYtdlpStatus();
-    refreshUpdateInfo();
+    if (import.meta.env.VITE_LFN_WEB !== "1") {
+      refreshUpdateInfo();
+      setTimeout(() => {
+        void checkAnnouncements();
+      }, 2000);
+    }
     initChangelog();
-    setTimeout(() => {
-      void checkAnnouncements();
-    }, 2000);
     reloadPluginNav();
 
     let unlistenExternalUrl: (() => void) | null = null;
@@ -379,7 +374,7 @@
   }
 
   onMount(() => {
-    void checkAutoVacuum();
+    if (import.meta.env.VITE_LFN_WEB !== "1") void checkAutoVacuum();
   });
 </script>
 
@@ -471,10 +466,6 @@
 
 {#if showOnboarding && OnboardingWizard}
   <OnboardingWizard />
-{/if}
-
-{#if DebugPanel}
-  <DebugPanel />
 {/if}
 
 {#if ChangelogDialog}

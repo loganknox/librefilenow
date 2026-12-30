@@ -1,4 +1,17 @@
 {
+  "web": {
+    "unavailable": "瀏覽器無法執行這項操作。",
+    "invalid_request": "瀏覽器要求無效。",
+    "disconnected": "LibreGet 沒有回應。請確認容器是否正在執行。",
+    "invalid_path": "請檢查檔案名稱和格式。只能存取下載資料夾和已匯入的檔案。",
+    "file_too_large": "超過 256 MiB 的檔案請放入共用下載資料夾。",
+    "name_taken": "這個名稱已被使用。",
+    "import_file": "從電腦匯入",
+    "import_hint": "從共用下載資料夾選擇檔案，或匯入每個不超過 256 MiB 的檔案。匯入的副本只會暫時保留。",
+    "empty": "沒有符合的項目",
+    "up": "上一層",
+    "name": "檔案名稱"
+  },
   "error": {
     "cause": {
       "po_token_required": "YouTube asked for a proof-of-origin token before serving this video.",
