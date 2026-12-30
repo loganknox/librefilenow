@@ -3890,7 +3890,7 @@
       "open_store": "Open store",
       "unavailable": "Unavailable",
       "hint_chrome": "chrome://extensions → Developer mode → \"Load unpacked\" → select the extracted folder.",
-      "hint_firefox": "about:debugging#/runtime/this-firefox → \"Load Temporary Add-on\" → select manifest.json in the extracted folder. Firefox drops temporary add-ons on restart, so this has to be repeated until we publish on AMO.",
+      "hint_firefox": "about:debugging#/runtime/this-firefox → \"Load Temporary Add-on\" → select manifest.json in the extracted folder (dropped on restart). On Firefox Developer Edition / Nightly (with xpinstall.signatures.required = false in about:config), you can install xpi/libreget-firefox.xpi permanently via about:addons → \"Install Add-on From File\".",
       "hint_safari": "Safari has required extensions to ship through the Mac App Store since Safari 14. A Safari build of the LibreGet extension is not published yet."
     },
     "rules": {

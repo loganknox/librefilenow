@@ -3890,7 +3890,7 @@
       "open_store": "Открыть магазин",
       "unavailable": "Недоступно",
       "hint_chrome": "chrome://extensions → Режим разработчика → «Загрузить распакованное расширение» → выберите распакованную папку.",
-      "hint_firefox": "about:debugging#/runtime/this-firefox → «Загрузить временное дополнение» → выберите manifest.json в распакованной папке. Firefox удаляет временные дополнения при перезапуске, так что это придётся повторять, пока мы не опубликуем расширение на AMO.",
+      "hint_firefox": "about:debugging#/runtime/this-firefox → «Загрузить временное дополнение» → выберите manifest.json в распакованной папке (сбрасывается при перезапуске). В Firefox Developer Edition / Nightly (при xpinstall.signatures.required = false в about:config) можно установить xpi/libreget-firefox.xpi навсегда через about:addons → «Установить дополнение из файла».",
       "hint_safari": "Начиная с Safari 14 расширения распространяются только через Mac App Store. Версия расширения LibreGet для Safari пока не опубликована."
     },
     "rules": {
