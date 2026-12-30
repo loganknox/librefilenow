@@ -96,6 +96,15 @@ pub fn diagnose(stderr: &str) -> Option<Diagnosis> {
         || s.contains("video is private")
         || s.contains("members-only")
         || s.contains("login required")
+        || s.contains("requires login")
+        || s.contains("requires authentication")
+        || s.contains("authentication required")
+        || s.contains("use --cookies-from-browser or --cookies")
+        || s.contains("empty media response")
+        || s.contains("without being logged-in")
+        || s.contains("must be logged in")
+        || s.contains("you need to log in")
+        || s.contains("confirm your age")
         || s.contains("this video is available to this channel's members")
         || s.contains("requires purchase")
         || s.contains("sign in")
@@ -115,7 +124,10 @@ pub fn diagnose(stderr: &str) -> Option<Diagnosis> {
         });
     }
 
-    if s.contains("nsig extraction failed") || s.contains("unable to extract") {
+    if s.contains("nsig extraction failed")
+        || s.contains("unable to extract")
+        || s.contains("extractor is broken")
+    {
         return Some(Diagnosis {
             cause_key: "error.cause.extractor_outdated",
             remedy: Remedy::UpdateYtdlp,
@@ -252,6 +264,30 @@ mod tests {
                 d.cause_key
             );
         }
+    }
+
+    #[test]
+    fn instagram_empty_media_response_manda_importar_cookies() {
+        let stderr = "ERROR: [Instagram] Df0UatmsMQM: Instagram sent an empty media response. \
+            Check if this post is accessible in your browser without being logged-in. \
+            If it is not, then use --cookies-from-browser or --cookies for the authentication. \
+            Otherwise, please report this issue on https://github.com/yt-dlp/yt-dlp/issues";
+        assert_eq!(
+            causa(stderr),
+            Some(("error.cause.needs_login", Remedy::ImportCookies))
+        );
+    }
+
+    #[test]
+    fn mensagem_traduzida_do_backend_tambem_e_diagnosticada() {
+        assert_eq!(
+            causa("This video requires login. Import cookies for this site in Settings → Cookies, then retry."),
+            Some(("error.cause.needs_login", Remedy::ImportCookies))
+        );
+        assert_eq!(
+            causa("yt-dlp extractor is broken for this site. Update yt-dlp in Settings → Dependencies, then retry."),
+            Some(("error.cause.extractor_outdated", Remedy::UpdateYtdlp))
+        );
     }
 
     #[test]

@@ -4771,20 +4771,32 @@ fn translate_ytdlp_error(stderr: &str) -> anyhow::Error {
     if lower.contains("http error 429") {
         return anyhow!("Server returned error 429 (too many requests). Try again later.");
     }
-    if lower.contains("http error 403") || lower.contains("forbidden") {
-        return anyhow!("Access denied (403). The video may be private or region-restricted.");
-    }
     if lower.contains("sign in to confirm")
         || lower.contains("login required")
+        || lower.contains("requires authentication")
+        || lower.contains("authentication required")
+        || lower.contains("use --cookies-from-browser or --cookies")
+        || lower.contains("pass-cookies-to-yt-dlp")
+        || lower.contains("empty media response")
+        || lower.contains("without being logged-in")
+        || lower.contains("must be logged in")
+        || lower.contains("you need to log in")
+        || lower.contains("sign in to view")
+        || lower.contains("sign in to access")
+        || lower.contains("confirm your age")
         || stderr.contains("请先登录")
         || stderr.contains("需要登录")
         || stderr.contains("登录后可")
         || stderr.contains("仅登录用户")
-        || lower.contains("this video is only available") && lower.contains("members")
+        || (lower.contains("this video is only available") && lower.contains("members"))
+        || lower.contains("members-only")
     {
         return anyhow!(
             "This video requires login. Import cookies for this site in Settings → Cookies, then retry."
         );
+    }
+    if lower.contains("http error 403") || lower.contains("forbidden") {
+        return anyhow!("Access denied (403). The video may be private or region-restricted.");
     }
     if lower.contains("invalid data found when processing input") {
         return anyhow!(
@@ -5969,6 +5981,50 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  yt-dlp.exe\n\
     fn translate_error_timeout() {
         let err = translate_ytdlp_error("Connection timed out");
         assert!(err.to_string().contains("timed out"));
+    }
+
+    #[test]
+    fn translate_error_instagram_empty_media_requires_login() {
+        let stderr = "ERROR: [Instagram] Df0UatmsMQM: Instagram sent an empty media response. \
+            Check if this post is accessible in your browser without being logged-in. \
+            If it is not, then use --cookies-from-browser or --cookies for the authentication. \
+            Otherwise, if the post is accessible in browser without being logged-in, \
+            please report this issue on https://github.com/yt-dlp/yt-dlp/issues?q= . \
+            Confirm you are on the latest version using yt-dlp -U";
+        let err = translate_ytdlp_error(stderr);
+        assert!(
+            err.to_string().contains("requires login"),
+            "Expected login error, got: {}",
+            err
+        );
+        assert!(
+            !err.to_string().contains("extractor is broken"),
+            "Should not misclassify as broken extractor, got: {}",
+            err
+        );
+    }
+
+    #[test]
+    fn translate_error_cookies_hint_beats_report_footer() {
+        let stderr = "ERROR: [site] id: This post requires authentication. \
+            Use --cookies-from-browser or --cookies. \
+            Please report this issue on https://github.com/yt-dlp/yt-dlp/issues. \
+            Confirm you are on the latest version using yt-dlp -U";
+        let err = translate_ytdlp_error(stderr);
+        assert!(err.to_string().contains("requires login"), "Got: {}", err);
+    }
+
+    #[test]
+    fn translate_error_genuine_broken_extractor() {
+        let stderr = "ERROR: [site] id: Unable to extract player response; \
+            please report this issue on https://github.com/yt-dlp/yt-dlp/issues. \
+            Confirm you are on the latest version using yt-dlp -U";
+        let err = translate_ytdlp_error(stderr);
+        assert!(
+            err.to_string().contains("extractor is broken"),
+            "Got: {}",
+            err
+        );
     }
 
     #[test]
