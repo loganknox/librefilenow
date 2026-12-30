@@ -940,6 +940,51 @@ impl DownloadQueue {
         (false, None)
     }
 
+    pub fn retry_hydration_need(&self, id: u64) -> Option<RetryHydrationNeed> {
+        let item = self.items.iter().find(|i| i.id == id)?;
+        Some(RetryHydrationNeed {
+            url: item.url.clone(),
+            external: item.external,
+            needs_downloader: item.downloader.name() == "external",
+            needs_output_dir: item.output_dir.trim().is_empty(),
+            needs_ytdlp: item.ytdlp_path.is_none(),
+        })
+    }
+
+    pub fn apply_retry_hydration(
+        &mut self,
+        id: u64,
+        downloader: Option<Arc<dyn PlatformDownloader>>,
+        platform: Option<String>,
+        output_dir: Option<String>,
+        ytdlp_path: Option<std::path::PathBuf>,
+    ) {
+        let default_max_retries = self.default_max_retries;
+        if let Some(item) = self.items.iter_mut().find(|i| i.id == id) {
+            if let Some(dl) = downloader {
+                item.downloader = dl;
+                if item.max_retries == 0 {
+                    item.max_retries = default_max_retries;
+                }
+            }
+            if let Some(p) = platform {
+                if !p.is_empty() {
+                    item.platform = p;
+                }
+            }
+            if let Some(dir) = output_dir {
+                if item.output_dir.trim().is_empty() && !dir.trim().is_empty() {
+                    item.output_dir = dir;
+                }
+            }
+            if item.ytdlp_path.is_none() {
+                if let Some(path) = ytdlp_path {
+                    item.ytdlp_path = Some(path);
+                }
+            }
+        }
+    }
+
     pub fn retry(&mut self, id: u64) -> bool {
         if let Some(item) = self.items.iter_mut().find(|i| i.id == id) {
             if matches!(item.status, QueueStatus::Error { .. }) {
@@ -2478,6 +2523,14 @@ mod kind_tests {
     }
 }
 
+pub struct RetryHydrationNeed {
+    pub url: String,
+    pub external: bool,
+    pub needs_downloader: bool,
+    pub needs_output_dir: bool,
+    pub needs_ytdlp: bool,
+}
+
 #[cfg(test)]
 mod id_tests {
     use super::DownloadQueue;
@@ -2503,5 +2556,117 @@ mod id_tests {
         let b = q.next_available_id(1_700_000_005_000);
         assert_eq!(a, 1_700_000_000_000);
         assert_eq!(b, 1_700_000_005_000);
+    }
+
+    #[test]
+    fn retry_hydration_detects_noop_downloader_and_fills_defaults() {
+        use super::{QueueItem, QueueStatus};
+        use crate::platforms::noop::NoopDownloader;
+        use crate::platforms::traits::PlatformDownloader;
+        use async_trait::async_trait;
+        use libreget_core::models::media::{DownloadOptions, DownloadResult, MediaInfo};
+        use std::path::PathBuf;
+        use std::sync::Arc;
+        use tokio_util::sync::CancellationToken;
+
+        struct StubDownloader;
+        #[async_trait]
+        impl PlatformDownloader for StubDownloader {
+            fn name(&self) -> &str {
+                "instagram"
+            }
+            fn can_handle(&self, _url: &str) -> bool {
+                true
+            }
+            async fn get_media_info(&self, _url: &str) -> anyhow::Result<MediaInfo> {
+                unreachable!()
+            }
+            async fn download(
+                &self,
+                _info: &MediaInfo,
+                _opts: &DownloadOptions,
+                _progress: tokio::sync::mpsc::Sender<libreget_core::models::progress::ProgressUpdate>,
+            ) -> anyhow::Result<DownloadResult> {
+                unreachable!()
+            }
+        }
+
+        let mut q = DownloadQueue::new(3);
+        q.default_max_retries = 2;
+        q.items.push(QueueItem {
+            id: 42,
+            url: "https://www.instagram.com/reel/Df0UatmsMQM/".to_string(),
+            platform: "instagram".to_string(),
+            title: "reel".to_string(),
+            status: QueueStatus::Error {
+                message: "failed".to_string(),
+                retryable: true,
+            },
+            cancel_token: CancellationToken::new(),
+            output_dir: String::new(),
+            download_mode: None,
+            quality: None,
+            format_id: None,
+            referer: None,
+            extra_headers: None,
+            page_url: None,
+            user_agent: None,
+            percent: 0.0,
+            speed_bytes_per_sec: 0.0,
+            downloaded_bytes: 0,
+            total_bytes: None,
+            file_path: None,
+            file_size_bytes: None,
+            file_count: None,
+            media_info: None,
+            downloader: Arc::new(NoopDownloader::new()),
+            ytdlp_path: None,
+            from_hotkey: false,
+            torrent_id: None,
+            kind: None,
+            external: false,
+            thumbnail_url_override: None,
+            retry_count: 0,
+            max_retries: 0,
+            resume_state: None,
+            concurrent_segments: None,
+            segment_size_bytes: None,
+            eta_seconds: None,
+            cookie_slug: None,
+            custom_ytdlp_args: None,
+            torrent_files: None,
+            scheduled_at_ms: None,
+            stop_at_ms: None,
+            phase: None,
+            current_stream: None,
+            streams_done: Vec::new(),
+            planned_formats: None,
+            fragment_index: None,
+            fragment_count: None,
+            started_at_ms: None,
+            ytdlp_argv_override: None,
+        });
+
+        let need = q.retry_hydration_need(42).expect("item exists");
+        assert!(need.needs_downloader);
+        assert!(need.needs_output_dir);
+        assert!(need.needs_ytdlp);
+        assert!(!need.external);
+
+        q.apply_retry_hydration(
+            42,
+            Some(Arc::new(StubDownloader)),
+            Some("instagram".to_string()),
+            Some("/tmp/downloads".to_string()),
+            Some(PathBuf::from("/usr/bin/yt-dlp")),
+        );
+
+        let after = q.retry_hydration_need(42).expect("item exists");
+        assert!(!after.needs_downloader);
+        assert!(!after.needs_output_dir);
+        assert!(!after.needs_ytdlp);
+        assert_eq!(q.items[0].max_retries, 2);
+        assert!(q.retry(42));
+        assert_eq!(q.items[0].status, QueueStatus::Queued);
     }
 }

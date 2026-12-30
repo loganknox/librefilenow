@@ -1268,12 +1268,68 @@ pub async fn resume_download(
     }
 }
 
+async fn hydrate_item_for_retry(
+    app: &tauri::AppHandle,
+    state: &tauri::State<'_, AppState>,
+    download_id: u64,
+) -> Result<(), String> {
+    let need = {
+        let q = state.download_queue.lock().await;
+        q.retry_hydration_need(download_id)
+    };
+    let Some(need) = need else {
+        return Ok(());
+    };
+    if need.external && need.needs_downloader {
+        return Err("External plugin downloads cannot be retried from the queue".to_string());
+    }
+    if !need.needs_downloader && !need.needs_output_dir && !need.needs_ytdlp {
+        return Ok(());
+    }
+
+    let (downloader, platform) = if need.needs_downloader {
+        let resolved = crate::core::url_resolver::resolve_downloader(&state.registry, &need.url)
+            .await
+            .ok_or_else(|| "No downloader available for this URL".to_string())?;
+        (Some(resolved.downloader), Some(resolved.platform_name))
+    } else {
+        (None, None)
+    };
+
+    let output_dir = if need.needs_output_dir {
+        let settings = config::load_settings(app);
+        let dir = if !settings.download.default_output_dir.as_os_str().is_empty() {
+            settings.download.default_output_dir
+        } else {
+            dirs::download_dir().unwrap_or_default()
+        };
+        let s = dir.to_string_lossy().to_string();
+        if s.trim().is_empty() { None } else { Some(s) }
+    } else {
+        None
+    };
+
+    #[cfg(not(target_os = "android"))]
+    let ytdlp_path = if need.needs_ytdlp {
+        ytdlp::find_ytdlp_cached().await
+    } else {
+        None
+    };
+    #[cfg(target_os = "android")]
+    let ytdlp_path = None;
+
+    let mut q = state.download_queue.lock().await;
+    q.apply_retry_hydration(download_id, downloader, platform, output_dir, ytdlp_path);
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn retry_download(
     app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     download_id: u64,
 ) -> Result<String, String> {
+    hydrate_item_for_retry(&app, &state, download_id).await?;
     let state_to_emit = {
         let mut q = state.download_queue.lock().await;
         if q.retry(download_id) {
@@ -1441,6 +1497,7 @@ pub async fn retry_download_with_command(
     if argv.is_empty() {
         return Err("Command is empty".to_string());
     }
+    hydrate_item_for_retry(&app, &state, download_id).await?;
     let state_to_emit = {
         let mut q = state.download_queue.lock().await;
         q.retry_with_command(download_id, argv)?;
